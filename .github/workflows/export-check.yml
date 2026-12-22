@@ -1,0 +1,19 @@
+name: Export checks
+on:
+  push:
+    branches: [check-1450-b94c1ff]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - run: sudo apt-get update && sudo apt-get install -y gettext appstream python3-dogtail desktop-file-utils xvfb gir1.2-poppler-0.18
+    - run: pip install --upgrade pip && pip install .[image] coverage pytest
+    - run: xvfb-run -a python3 -m unittest -v tests.test_image_export tests.test_core
+    - if: always()
+      run: python3 -m unittest -v tests.test.TestBatch13 tests.test.TestBatch14 tests.test.TestBatch15
